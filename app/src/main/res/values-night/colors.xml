@@ -7,7 +7,5 @@
     
     <!-- Morandi Card Backgrounds (translucent dark versions) -->
     <color name="morandi_sage_bg">#273422</color>
-    <color name="morandi_sage_text">#D8E7CD</color>
     <color name="morandi_slate_bg">#203240</color>
-    <color name="morandi_slate_text">#D2E5F8</color>
 </resources>

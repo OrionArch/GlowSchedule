@@ -5,9 +5,7 @@
     <string name="confirm">确定</string>
     <string name="cancel">取消</string>
     <string name="add">添加</string>
-    <string name="save">保存</string>
     <string name="back">返回</string>
-    <string name="delete">删除</string>
     <string name="no_semester_hint">请先去设置页面创建一个学期！</string>
     <string name="create_semester_settings_hint">请先去设置中创建当前活动的学期</string>
     <string name="import_success">成功导入 %1$d 门课程！</string>
@@ -126,7 +124,7 @@
     <string name="todo_title">作业与考试待办</string>
     <string name="todo_quick_add">快速添加待办</string>
     <string name="todo_link_course">关联课程</string>
-    <string name="todo_input_placeholder">输入任务内容...</string>
+    <string name="todo_input_placeholder">输入任务内容…</string>
     <string name="todo_add">添加</string>
     <string name="todo_in_progress">进行中</string>
     <string name="todo_unknown_course">未知课程</string>
@@ -154,7 +152,7 @@
     <string name="edit_period_hint">上课节次区间 (横滑选择起点与终点)</string>
     <string name="edit_period_unit">节</string>
     <string name="edit_classroom_field">上课教室</string>
-    <string name="edit_weeks_all_selected">上课周：全选 (1-20周)</string>
+    <string name="edit_weeks_all_selected">上课周：全选 (1–20周)</string>
     <string name="edit_weeks_partial">上课周：已选 %1$d 周 (点按编辑)</string>
     <string name="edit_add_time_slot">增加上课时间段</string>
     <string name="edit_delete_course">删除这门课程</string>
@@ -184,7 +182,7 @@
     <string name="import_tab_csv">CSV表格</string>
     <string name="import_ai_parse_fail">解析 AI 数据失败: %1$s</string>
     <string name="import_csv_title">📊 CSV 课程表导入</string>
-    <string name="import_csv_instructions">您可以使用 Excel 创建课表，保存为 CSV 格式后导入。模板格式要求如下：\n每行代表一个上课时段，逗号分隔，列顺序为：\n课程名称, 任课教师, 上课教室, 星期几 (1-7), 开始节次 (1-12), 结束节次 (1-12), 逗号分隔的周数...\n例: 高等数学, 张教授, 教三302, 1, 1, 2, 1,2,3,4,5,6,7,8</string>
+    <string name="import_csv_instructions">您可以使用 Excel 创建课表，保存为 CSV 格式后导入。模板格式要求如下：\n每行代表一个上课时段，逗号分隔，列顺序为：\n课程名称, 任课教师, 上课教室, 星期几 (1–7), 开始节次 (1–12), 结束节次 (1–12), 逗号分隔的周数…\n例: 高等数学, 张教授, 教三302, 1, 1, 2, 1,2,3,4,5,6,7,8</string>
     <string name="import_csv_pick">选择 CSV 文件导入</string>
     <string name="import_ai_title">📷 AI 截图智能提取</string>
     <string name="import_ai_description">您可以对任何其他软件或网页上的课表进行截图。复制下方精心定制 of AI 提示词，并连同截图一起发送给多模态 AI（如 ChatGPT、Claude、Gemini），AI 识别后会将课表转换为 JSON 格式，您将其粘贴在下方即可快速导入！</string>
@@ -192,8 +190,8 @@
     <string name="import_ai_copied">提示词已复制到剪贴板，请去发送给多模态 AI 吧！</string>
     <string name="import_copy_prompt">复制 AI 提示词</string>
     <string name="import_json_label">粘贴 AI 输出的 JSON 代码块</string>
-    <string name="import_json_placeholder">[\n  {\n    \"name\": \"高等数学\",\n    ...\n  }\n]</string>
-    <string name="import_ai_prompt_text">你是一个专业的课表数据提取 AI。请仔细分析我上传的课表截图，把其中的课程名称、老师、教室、上课星期（1-7，1代表周一，7代表周日）、开始/结束节次（1-12）、以及上课周数等提取成标准的 JSON 数组格式并直接输出（不要带多余的解释，只需要 JSON 格式）。格式示例如下：\n[\n  {\n    \"name\": \"高等数学\",\n    \"teacher\": \"李教授\",\n    \"classroom\": \"教三302\",\n    \"day\": 1,\n    \"start\": 3,\n    \"end\": 4,\n    \"weeks\": \"1,2,3,4,5,6,7,8\"\n  }\n]</string>
+    <string name="import_json_placeholder">[\n  {\n    \"name\": \"高等数学\",\n    …\n  }\n]</string>
+    <string name="import_ai_prompt_text">你是一个专业的课表数据提取 AI。请仔细分析我上传的课表截图，把其中的课程名称、老师、教室、上课星期（1–7，1代表周一，7代表周日）、开始/结束节次（1–12）、以及上课周数等提取成标准的 JSON 数组格式并直接输出（不要带多余的解释，只需要 JSON 格式）。格式示例如下：\n[\n  {\n    \"name\": \"高等数学\",\n    \"teacher\": \"李教授\",\n    \"classroom\": \"教三302\",\n    \"day\": 1,\n    \"start\": 3,\n    \"end\": 4,\n    \"weeks\": \"1,2,3,4,5,6,7,8\"\n  }\n]</string>
     <string name="import_start_parse">开始解析并一键导入</string>
 
     <!-- SettingsTab -->
@@ -270,9 +268,6 @@
     <string name="alarm_multi_homework">您有 %1$d 项作业即将在48小时内截止，请及时完成！</string>
     <string name="alarm_homework_detail_prefix">以下作业即将在48小时内截止：\n</string>
     <string name="alarm_homework_deadline_title">作业截止提醒</string>
-
-    <!-- GlowCodeManager -->
-    <string name="glow_code_default_title">已共享的课表</string>
 
     <!-- GlowDatePicker -->
     <string name="datepicker_prev_month">上个月</string>

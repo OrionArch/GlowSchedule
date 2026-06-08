@@ -15,6 +15,7 @@ import com.example.schday.data.AppDatabase
 import com.example.schday.data.DefaultDataRepository
 import com.example.schday.theme.GlowScheduleTheme
 import com.example.schday.theme.GlowTheme
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -24,6 +25,15 @@ class MainActivity : ComponentActivity() {
     val database = AppDatabase.getDatabase(applicationContext)
     val repository = DefaultDataRepository(database, applicationContext)
     com.example.schday.scheduler.AlarmScheduler.scheduleHomeworkReminderAlarm(applicationContext)
+    
+    // Reschedule today's alarms on startup to ensure they are up to date
+    kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+        try {
+            com.example.schday.scheduler.AlarmScheduler.scheduleTodayAlarms(applicationContext, repository)
+        } catch (e: Exception) {
+            android.util.Log.e("MainActivity", "Failed to schedule today alarms", e)
+        }
+    }
 
     enableEdgeToEdge()
     setContent {

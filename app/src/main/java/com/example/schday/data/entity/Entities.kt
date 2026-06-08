@@ -5,6 +5,7 @@ import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
 import androidx.room.Embedded
 import androidx.room.Relation
+import androidx.room.Index
 
 @Entity(tableName = "semesters")
 data class Semester(
@@ -24,7 +25,8 @@ data class Semester(
             childColumns = ["semesterId"],
             onDelete = ForeignKey.CASCADE
         )
-    ]
+    ],
+    indices = [Index(value = ["semesterId"])]
 )
 data class Course(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
@@ -43,7 +45,8 @@ data class Course(
             childColumns = ["courseId"],
             onDelete = ForeignKey.CASCADE
         )
-    ]
+    ],
+    indices = [Index(value = ["courseId"])]
 )
 data class ScheduleSlot(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
@@ -64,7 +67,8 @@ data class ScheduleSlot(
             childColumns = ["courseId"],
             onDelete = ForeignKey.CASCADE
         )
-    ]
+    ],
+    indices = [Index(value = ["courseId"])]
 )
 data class Homework(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,

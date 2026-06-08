@@ -5,6 +5,7 @@ import android.util.Log
 import com.example.schday.data.dao.*
 import com.example.schday.data.entity.*
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 
 interface DataRepository {
     // Semester
@@ -36,7 +37,7 @@ interface DataRepository {
 
 class DefaultDataRepository(
     private val db: AppDatabase,
-    private val context: Context? = null
+    private val context: Context
 ) : DataRepository {
     private val semesterDao = db.semesterDao()
     private val courseDao = db.courseDao()
@@ -44,9 +45,14 @@ class DefaultDataRepository(
     private val periodTimeDao = db.periodTimeDao()
 
     private fun triggerWidgetUpdate() {
-        context?.let { ctx ->
-            Log.d("DefaultDataRepository", "Database modified, triggering widget update")
-            com.example.schday.widget.ScheduleWidgetReceiver.updateWidget(ctx)
+        Log.d("DefaultDataRepository", "Database modified, triggering widget update & rescheduling alarms")
+        com.example.schday.widget.ScheduleWidgetReceiver.updateWidget(context)
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            try {
+                com.example.schday.scheduler.AlarmScheduler.scheduleTodayAlarms(context, this@DefaultDataRepository)
+            } catch (e: Exception) {
+                Log.e("DefaultDataRepository", "Failed to reschedule alarms", e)
+            }
         }
     }
 

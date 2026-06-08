@@ -33,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 
 /**
  * Custom glow modifier for AMOLED Pop neon cards or warm shadow for Vintage Library cards.
@@ -219,8 +220,8 @@ fun Modifier.bounceClickable(
 fun Modifier.interactiveTilt(appTheme: GlowTheme): Modifier = this.composed {
     if (appTheme == GlowTheme.ACADEMIC_SERENITY) return@composed this
 
-    var offsetX by remember { mutableStateOf(0f) }
-    var offsetY by remember { mutableStateOf(0f) }
+    var offsetX by remember { mutableFloatStateOf(0f) }
+    var offsetY by remember { mutableFloatStateOf(0f) }
     
     val tiltX by animateFloatAsState(
         targetValue = offsetY,

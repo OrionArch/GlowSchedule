@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!-- Version/update notices: handled during planned upgrades, not ad-hoc -->
+    <issue id="GradleDependency" severity="ignore" />
+    <issue id="NewerVersionAvailable" severity="ignore" />
+    <issue id="AndroidGradlePluginVersion" severity="ignore" />
+
+    <!-- Project constraint: must use KAPT, not KSP (see CLAUDE.md) -->
+    <issue id="KaptUsageInsteadOfKsp" severity="ignore" />
+
+    <!-- Style suggestions: KTX extensions are optional, not required -->
+    <issue id="UseKtx" severity="ignore" />
+
+    <!-- Compose patterns: LocalContext access is acceptable in current architecture -->
+    <issue id="LocalContextResourcesRead" severity="ignore" />
+    <issue id="LocalContextGetResourceValueCall" severity="ignore" />
+
+    <!-- i18n: PluralsCandidate suggestions are low priority -->
+    <issue id="PluralsCandidate" severity="ignore" />
+</lint>
