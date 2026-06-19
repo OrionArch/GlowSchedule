@@ -9,6 +9,7 @@ Date and time utility functions used across the app.
 | File | Purpose |
 |------|---------|
 | `DateUtils.kt` | Singleton object with helper methods for week calculations, day-of-week mapping, and active-week parsing. |
+| `ScheduleClashDetector.kt` | `object ScheduleClashDetector` with `findClashes(newSlots, existingSlots)` — detects timetable conflicts by checking overlapping periods on the same day that share at least one active week. Returns `(newSlot, existingSlot)` pairs. Used by `ImportCoursesScreen` to warn the user before saving. |
 
 ## Functions
 
