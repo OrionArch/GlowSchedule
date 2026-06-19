@@ -135,6 +135,20 @@ fun getContrastingTextColor(hex: String, isDarkTheme: Boolean): Color {
     }
 }
 
+/**
+ * Parses a course color hex string into a Compose [Color], returning [fallback] on any
+ * malformed input. Course colors can originate from CSV / JSON / glow-code imports, so a
+ * stray value must never crash rendering. Also tolerates hex strings missing the "#".
+ */
+fun parseColorSafely(hex: String, fallback: Color = Color(0xFFE8F0FE)): Color {
+    return try {
+        val normalized = hex.trim().let { if (it.startsWith("#")) it else "#$it" }
+        Color(android.graphics.Color.parseColor(normalized))
+    } catch (e: Exception) {
+        fallback
+    }
+}
+
 val MorandiColors = listOf(
     "#D1E8E2", // Mint
     "#E2D4F0", // Lavender

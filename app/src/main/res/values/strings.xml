@@ -55,6 +55,9 @@
 
     <!-- HomeTab -->
     <string name="home_today_is">今天是 %1$s</string>
+    <string name="home_greeting_morning">早上好，同学</string>
+    <string name="home_greeting_afternoon">下午好，同学</string>
+    <string name="home_greeting_evening">晚上好，同学</string>
     <string name="home_mascot_sleeping">睡觉中喵</string>
     <string name="home_mascot_energetic">元气满满</string>
     <string name="home_mascot_focused">专心读书</string>
@@ -152,7 +155,7 @@
     <string name="edit_period_hint">上课节次区间 (横滑选择起点与终点)</string>
     <string name="edit_period_unit">节</string>
     <string name="edit_classroom_field">上课教室</string>
-    <string name="edit_weeks_all_selected">上课周：全选 (1–20周)</string>
+    <string name="edit_weeks_all_selected">上课周：本周全选</string>
     <string name="edit_weeks_partial">上课周：已选 %1$d 周 (点按编辑)</string>
     <string name="edit_add_time_slot">增加上课时间段</string>
     <string name="edit_delete_course">删除这门课程</string>

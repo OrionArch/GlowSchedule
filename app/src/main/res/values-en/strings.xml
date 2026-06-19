@@ -1,6 +1,11 @@
 <resources>
     <string name="app_name">GlowSchedule</string>
 
+    <!-- Home greeting -->
+    <string name="home_greeting_morning">Good morning</string>
+    <string name="home_greeting_afternoon">Good afternoon</string>
+    <string name="home_greeting_evening">Good evening</string>
+
     <!-- Shared/common strings -->
     <string name="confirm">OK</string>
     <string name="cancel">Cancel</string>
@@ -152,7 +157,7 @@
     <string name="edit_period_hint">Period range (slide to select start and end)</string>
     <string name="edit_period_unit">Pd</string>
     <string name="edit_classroom_field">Classroom</string>
-    <string name="edit_weeks_all_selected">Weeks: All selected (1–20)</string>
+    <string name="edit_weeks_all_selected">Weeks: All selected</string>
     <string name="edit_weeks_partial">Weeks: %1$d selected (tap to edit)</string>
     <string name="edit_add_time_slot">Add time slot</string>
     <string name="edit_delete_course">Delete this course</string>

@@ -28,12 +28,15 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Spring
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableFloatStateOf
+import kotlin.math.abs
 
 /**
  * Custom glow modifier for AMOLED Pop neon cards or warm shadow for Vintage Library cards.
@@ -234,21 +237,40 @@ fun Modifier.interactiveTilt(appTheme: GlowTheme): Modifier = this.composed {
 
     this
         .pointerInput(Unit) {
-            detectDragGestures(
-                onDrag = { change, dragAmount ->
-                    change.consume()
-                    offsetX = (offsetX + dragAmount.x / 10f).coerceIn(-12f, 12f)
-                    offsetY = (offsetY + dragAmount.y / 10f).coerceIn(-12f, 12f)
-                },
-                onDragEnd = {
-                    offsetX = 0f
-                    offsetY = 0f
-                },
-                onDragCancel = {
-                    offsetX = 0f
-                    offsetY = 0f
+            val touchSlop = viewConfiguration.touchSlop
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                val startX = down.position.x
+                val startY = down.position.y
+                var claimed = false // once true, this gesture drives the tilt and consumes events
+                while (true) {
+                    // Main pass: the child handler runs before the parent scrollable, so we can
+                    // decide direction first and only consume horizontal-dominant drags.
+                    val event = awaitPointerEvent()
+                    val change = event.changes.firstOrNull { it.id == down.id }
+                    if (change == null || !change.pressed) {
+                        if (claimed) { offsetX = 0f; offsetY = 0f }
+                        break
+                    }
+                    val dx = change.position.x - startX
+                    val dy = change.position.y - startY
+                    if (!claimed) {
+                        // Decide direction only after touch slop. A vertical-dominant drag is
+                        // yielded to the parent (e.g. LazyColumn scroll) so scrolling keeps
+                        // working; only a horizontal-dominant drag "claims" the gesture for tilt.
+                        if (abs(dx) > touchSlop || abs(dy) > touchSlop) {
+                            if (abs(dx) <= abs(dy)) break
+                            claimed = true
+                        }
+                    }
+                    if (claimed) {
+                        val delta = change.positionChange()
+                        offsetX = (offsetX + delta.x / 10f).coerceIn(-12f, 12f)
+                        offsetY = (offsetY + delta.y / 10f).coerceIn(-12f, 12f)
+                        change.consume()
+                    }
                 }
-            )
+            }
         }
         .graphicsLayer {
             rotationX = tiltX

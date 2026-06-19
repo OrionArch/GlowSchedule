@@ -31,6 +31,7 @@ import com.example.schday.theme.GlowTheme
 import com.example.schday.theme.getContrastingTextColor
 import com.example.schday.theme.paperTexture
 import com.example.schday.theme.glowOrShadow
+import com.example.schday.theme.parseColorSafely
 import com.example.schday.utils.DateUtils
 import kotlinx.coroutines.launch
 import android.content.Context
@@ -315,7 +316,7 @@ fun TimetableTab(
                         Box(
                             modifier = Modifier
                                 .size(16.dp)
-                                .background(Color(android.graphics.Color.parseColor(course.colorHex)), MaterialTheme.shapes.small)
+                                .background(parseColorSafely(course.colorHex), MaterialTheme.shapes.small)
                         )
                         Text(
                             text = course.name,
@@ -459,10 +460,11 @@ fun DetailItem(icon: androidx.compose.ui.graphics.vector.ImageVector, label: Str
     }
 }
 
-// Extends Modifier to scale for smaller elements (like the switch)
+// Scales a component's drawing while preserving its layout/touch size, so compact switches
+// (e.g. in the timetable toolbar) stay visually small but keep an accessible ≥48dp touch target.
 fun Modifier.scale(scale: Float): Modifier = this.layout { measurable, constraints ->
         val placeable = measurable.measure(constraints)
-        layout((placeable.width * scale).toInt(), (placeable.height * scale).toInt()) {
+        layout(placeable.width, placeable.height) {
             placeable.placeRelativeWithLayer(0, 0) {
                 scaleX = scale
                 scaleY = scale
@@ -661,7 +663,7 @@ fun TimetableGrid(
                 val endP = slot.endPeriod
                 val duration = endP - startP + 1
 
-                val cardColor = Color(android.graphics.Color.parseColor(course.colorHex))
+                val cardColor = parseColorSafely(course.colorHex)
                 val textColor = getContrastingTextColor(course.colorHex, isSystemInDarkTheme())
 
                 // Adjust positioning and sizing for 3D card deck effect

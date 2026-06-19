@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.geometry.Offset
@@ -44,6 +45,7 @@ import com.example.schday.data.entity.ScheduleSlot
 import com.example.schday.data.entity.Semester
 import com.example.schday.theme.GlowTheme
 import com.example.schday.theme.getContrastingTextColor
+import com.example.schday.theme.parseColorSafely
 import com.example.schday.theme.glowOrShadow
 import com.example.schday.theme.paperTexture
 import com.example.schday.theme.GlowDivider
@@ -74,6 +76,14 @@ fun HomeTab(
     val dateFormatStr = stringResource(R.string.home_date_format)
     val todayDateStr = SimpleDateFormat(dateFormatStr, Locale.getDefault()).format(Date())
     val todayDayName = DateUtils.getDayName(context, dayOfWeek)
+    val greetingStr = remember {
+        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+        when {
+            hour < 12 -> context.getString(R.string.home_greeting_morning)
+            hour < 18 -> context.getString(R.string.home_greeting_afternoon)
+            else -> context.getString(R.string.home_greeting_evening)
+        }
+    }
 
     // Compute active courses for today
     val todaySlots = remember(courses, currentWeek, dayOfWeek) {
@@ -210,7 +220,7 @@ fun HomeTab(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Hi, Jane!",
+                                text = greetingStr,
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Bold
@@ -429,6 +439,44 @@ fun HomeTab(
     }
 }
 
+/**
+ * A dot that pulses (scales up while fading out) on an infinite loop. Only mount it while the
+ * represented state is active — keeping it composed when idle would force a per-frame redraw
+ * for no visual benefit.
+ */
+@Composable
+private fun PulsingDot(size: Dp, color: Color, label: String) {
+    val transition = rememberInfiniteTransition(label = label)
+    val pulseScale by transition.animateFloat(
+        initialValue = 1f,
+        targetValue = 2.2f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1500, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "pulseScale"
+    )
+    val pulseAlpha by transition.animateFloat(
+        initialValue = 0.6f,
+        targetValue = 0f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1500, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "pulseAlpha"
+    )
+    Box(
+        modifier = Modifier
+            .size(size)
+            .graphicsLayer {
+                scaleX = pulseScale
+                scaleY = pulseScale
+                alpha = pulseAlpha
+            }
+            .background(color, shape = RoundedCornerShape(50))
+    )
+}
+
 @Composable
 fun CountdownCard(status: CountdownStatus, appTheme: GlowTheme) {
     val isDark = isSystemInDarkTheme()
@@ -478,40 +526,12 @@ fun CountdownCard(status: CountdownStatus, appTheme: GlowTheme) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    val infiniteTransition = rememberInfiniteTransition(label = "pulse_countdown")
-                    val pulseScale by infiniteTransition.animateFloat(
-                        initialValue = 1f,
-                        targetValue = 2.2f,
-                        animationSpec = infiniteRepeatable(
-                            animation = tween(1500, easing = FastOutSlowInEasing),
-                            repeatMode = RepeatMode.Restart
-                        ),
-                        label = "pulseScale"
-                    )
-                    val pulseAlpha by infiniteTransition.animateFloat(
-                        initialValue = 0.6f,
-                        targetValue = 0f,
-                        animationSpec = infiniteRepeatable(
-                            animation = tween(1500, easing = FastOutSlowInEasing),
-                            repeatMode = RepeatMode.Restart
-                        ),
-                        label = "pulseAlpha"
-                    )
-
                     Box(contentAlignment = Alignment.Center) {
-                        Box(
-                            modifier = Modifier
-                                .size(10.dp)
-                                .graphicsLayer {
-                                    scaleX = if (status.isActive) pulseScale else 1f
-                                    scaleY = if (status.isActive) pulseScale else 1f
-                                    alpha = if (status.isActive) pulseAlpha else 1f
-                                }
-                                .background(
-                                    color = if (status.isActive) Color(0xFF10B981) else if (status.courseName != null) Color(0xFFF59E0B) else Color(0xFF94A3B8),
-                                    shape = RoundedCornerShape(50)
-                                )
-                        )
+                        // Only run the infinite pulse animation while a class is actually active,
+                        // so the home screen doesn't redraw every frame when idle.
+                        if (status.isActive) {
+                            PulsingDot(size = 10.dp, color = Color(0xFF10B981), label = "pulse_countdown")
+                        }
                         Box(
                             modifier = Modifier
                                 .size(8.dp)
@@ -628,7 +648,7 @@ fun CourseTimelineItem(
     hasPendingHomework: Boolean = false,
     appTheme: GlowTheme
 ) {
-    val cardColor = Color(android.graphics.Color.parseColor(colorHex))
+    val cardColor = parseColorSafely(colorHex)
     val textColor = getContrastingTextColor(colorHex, isSystemInDarkTheme())
 
     Row(
@@ -664,37 +684,9 @@ fun CourseTimelineItem(
                 .align(Alignment.CenterVertically),
             contentAlignment = Alignment.Center
         ) {
-            val infiniteTransition = rememberInfiniteTransition(label = "pulse_timeline")
-            val pulseScale by infiniteTransition.animateFloat(
-                initialValue = 1f,
-                targetValue = 2.2f,
-                animationSpec = infiniteRepeatable(
-                    animation = tween(1500, easing = FastOutSlowInEasing),
-                    repeatMode = RepeatMode.Restart
-                ),
-                label = "pulseScale"
-            )
-            val pulseAlpha by infiniteTransition.animateFloat(
-                initialValue = 0.6f,
-                targetValue = 0f,
-                animationSpec = infiniteRepeatable(
-                    animation = tween(1500, easing = FastOutSlowInEasing),
-                    repeatMode = RepeatMode.Restart
-                ),
-                label = "pulseAlpha"
-            )
-
             if (isActive) {
-                Box(
-                    modifier = Modifier
-                        .size(12.dp)
-                        .graphicsLayer {
-                            scaleX = pulseScale
-                            scaleY = pulseScale
-                            alpha = pulseAlpha
-                        }
-                        .background(Color(0xFF10B981), shape = RoundedCornerShape(50))
-                )
+                // Only animate the pulse for the currently-active class; other rows stay static.
+                PulsingDot(size = 12.dp, color = Color(0xFF10B981), label = "pulse_timeline")
                 Box(
                     modifier = Modifier
                         .size(8.dp)
@@ -894,6 +886,7 @@ private fun computeCountdown(
 @Composable
 fun DndWidget(sharedPreferences: android.content.SharedPreferences, appTheme: GlowTheme) {
     var overrideEndTime by remember { mutableLongStateOf(sharedPreferences.getLong("dnd_override_end_time", 0)) }
+    var autoMuteActive by remember { mutableStateOf(sharedPreferences.getBoolean("auto_mute_active", false)) }
     val now = System.currentTimeMillis()
     val isOverridden = overrideEndTime > now
     val remainingMins = if (isOverridden) ((overrideEndTime - now) / (60 * 1000)).toInt() else 0
@@ -903,6 +896,7 @@ fun DndWidget(sharedPreferences: android.content.SharedPreferences, appTheme: Gl
             while (System.currentTimeMillis() < overrideEndTime) {
                 kotlinx.coroutines.delay(10000)
                 overrideEndTime = sharedPreferences.getLong("dnd_override_end_time", 0)
+                autoMuteActive = sharedPreferences.getBoolean("auto_mute_active", false)
             }
         }
     }
@@ -962,6 +956,7 @@ fun DndWidget(sharedPreferences: android.content.SharedPreferences, appTheme: Gl
                     sharedPreferences.edit().putLong("dnd_override_end_time", newTime).apply()
                     overrideEndTime = newTime
                 },
+                enabled = autoMuteActive, // extending is only meaningful while a class auto-mute session is active
                 shape = MaterialTheme.shapes.medium,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
@@ -1136,11 +1131,4 @@ private fun getCurrentMinutes(): Int {
     return calendar.get(Calendar.HOUR_OF_DAY) * 60 + calendar.get(Calendar.MINUTE)
 }
 
-private fun timeStringToMinutes(timeStr: String): Int {
-    if (timeStr.isEmpty()) return 0
-    val parts = timeStr.split(":")
-    if (parts.size != 2) return 0
-    val hour = parts[0].toIntOrNull() ?: 0
-    val minute = parts[1].toIntOrNull() ?: 0
-    return hour * 60 + minute
-}
+private fun timeStringToMinutes(timeStr: String): Int = DateUtils.timeStringToMinutes(timeStr)
