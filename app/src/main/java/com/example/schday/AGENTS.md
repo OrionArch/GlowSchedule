@@ -59,8 +59,9 @@ MVVM with Repository pattern. Room provides local persistence. Jetpack Compose d
 | File | Purpose |
 |------|---------|
 | `Color.kt` | Color palette definitions |
-| `Theme.kt` | Material 3 theme composable (light/dark) |
+| `Theme.kt` | `GlowScheduleTheme` composable + `GlowTheme` enum (4 named themes) |
 | `Type.kt` | Typography scale definitions |
+| `ThemeDecorations.kt` | Per-theme `Modifier` effects (glow, paper texture, HUD, tilt/bounce) |
 
 ### `ui/`
 
@@ -68,6 +69,8 @@ MVVM with Repository pattern. Room provides local persistence. Jetpack Compose d
 |------|---------|
 | `main/MainScreen.kt` | Root screen with bottom navigation |
 | `main/MainScreenViewModel.kt` | ViewModel for main screen state |
+| `components/GlowDialog.kt` | Themed reusable dialog wrapper |
+| `components/GlowDatePicker.kt` | Themed calendar date picker dialog |
 | `screens/home/HomeTab.kt` | Home / dashboard tab |
 | `screens/timetable/TimetableTab.kt` | Weekly timetable view |
 | `screens/todo/TodoTab.kt` | Task / to-do list tab |
@@ -80,6 +83,7 @@ MVVM with Repository pattern. Room provides local persistence. Jetpack Compose d
 | File | Purpose |
 |------|---------|
 | `DateUtils.kt` | Date and time helper functions |
+| `ScheduleClashDetector.kt` | Timetable conflict detection (`findClashes`) |
 
 ### `widget/`
 

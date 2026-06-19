@@ -37,6 +37,7 @@ import com.example.schday.R
 import com.example.schday.theme.getContrastingTextColor
 import com.example.schday.theme.glowOrShadow
 import com.example.schday.theme.paperTexture
+import com.example.schday.theme.parseColorSafely
 import com.example.schday.ui.components.GlowDatePickerDialog
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.CircleShape
@@ -412,7 +413,7 @@ fun TodoItemRow(
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(4.dp))
-                                .background(Color(android.graphics.Color.parseColor(courseColorHex)))
+                                .background(parseColorSafely(courseColorHex))
                                 .padding(horizontal = 6.dp, vertical = 2.dp)
                         ) {
                             Text(

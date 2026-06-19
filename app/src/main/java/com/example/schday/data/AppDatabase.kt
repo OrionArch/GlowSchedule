@@ -9,7 +9,7 @@ import com.example.schday.data.entity.*
 
 @Database(
     entities = [Semester::class, Course::class, ScheduleSlot::class, Homework::class, PeriodTime::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -29,7 +29,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "schday_database"
                 )
-                .fallbackToDestructiveMigration()
+                .fallbackToDestructiveMigration(dropAllTables = true)
                 .build()
                 INSTANCE = instance
                 instance

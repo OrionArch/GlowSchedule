@@ -54,6 +54,22 @@ data class SlotInput(
     val activeWeeks: Set<Int> = (1..20).toSet()
 )
 
+/**
+ * Pure logic for the period-range picker: given the current [currentStart]..[currentEnd] range
+ * and the [tapped] period, returns the next range. Tapping outside extends toward the nearer
+ * boundary; tapping a boundary shrinks inward; tapping strictly inside re-anchors to that
+ * single period; tapping the only selected period is a no-op. Extracted so the state machine
+ * is fully unit-testable.
+ */
+internal fun nextPeriodRange(currentStart: Int, currentEnd: Int, tapped: Int): Pair<Int, Int> = when {
+    tapped < currentStart -> tapped to currentEnd
+    tapped > currentEnd -> currentStart to tapped
+    currentStart == currentEnd -> tapped to tapped
+    tapped == currentStart -> (currentStart + 1) to currentEnd
+    tapped == currentEnd -> currentStart to (currentEnd - 1)
+    else -> tapped to tapped
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddEditCourseScreen(
@@ -70,6 +86,7 @@ fun AddEditCourseScreen(
         GlowTheme.ACADEMIC_SERENITY -> BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
     }
     val currentSemester by repository.getCurrentSemester().collectAsStateWithLifecycle(initialValue = null)
+    val totalWeeks = (currentSemester?.totalWeeks ?: 20).coerceIn(1, 20)
 
     // Load course if editing
     val courseFlow = remember(courseId) {
@@ -348,14 +365,7 @@ fun AddEditCourseScreen(
                                             MaterialTheme.shapes.medium
                                         )
                                         .clickable {
-                                            val currentStart = slot.startPeriod
-                                            val currentEnd = slot.endPeriod
-                                            val (ns, ne) = when {
-                                                p < currentStart -> p to currentEnd
-                                                p > currentEnd -> currentStart to p
-                                                p == currentStart && p == currentEnd -> p to p
-                                                else -> p to p
-                                            }
+                                            val (ns, ne) = nextPeriodRange(slot.startPeriod, slot.endPeriod, p)
                                             slots = slots.mapIndexed { i, s ->
                                                 if (i == index) s.copy(startPeriod = ns, endPeriod = ne) else s
                                             }
@@ -391,7 +401,7 @@ fun AddEditCourseScreen(
                         ) {
                             val activeWeeksCount = slot.activeWeeks.size
                             Text(
-                                if (activeWeeksCount == 20) stringResource(R.string.edit_weeks_all_selected)
+                                if (activeWeeksCount >= totalWeeks) stringResource(R.string.edit_weeks_all_selected)
                                 else stringResource(R.string.edit_weeks_partial, activeWeeksCount)
                             )
                         }
@@ -449,7 +459,7 @@ fun AddEditCourseScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Button(
-                            onClick = { tempWeeks = (1..20).toSet() },
+                            onClick = { tempWeeks = (1..totalWeeks).toSet() },
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(horizontal = 4.dp),
                             shape = MaterialTheme.shapes.small
@@ -457,7 +467,7 @@ fun AddEditCourseScreen(
                             Text(stringResource(R.string.edit_select_all), fontSize = 11.sp)
                         }
                         Button(
-                            onClick = { tempWeeks = (1..20).filter { it % 2 != 0 }.toSet() },
+                            onClick = { tempWeeks = (1..totalWeeks).filter { it % 2 != 0 }.toSet() },
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(horizontal = 4.dp),
                             shape = MaterialTheme.shapes.small
@@ -465,7 +475,7 @@ fun AddEditCourseScreen(
                             Text(stringResource(R.string.edit_odd_weeks), fontSize = 11.sp)
                         }
                         Button(
-                            onClick = { tempWeeks = (1..20).filter { it % 2 == 0 }.toSet() },
+                            onClick = { tempWeeks = (1..totalWeeks).filter { it % 2 == 0 }.toSet() },
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(horizontal = 4.dp),
                             shape = MaterialTheme.shapes.small
@@ -511,7 +521,9 @@ fun AddEditCourseScreen(
                                                   this.rotationY = rotationY
                                                   this.scaleX = scale
                                                   this.scaleY = scale
-                                                  this.cameraDistance = 12f * density
+                                                  // A generous camera distance keeps the 180° flip
+                                                  // clean instead of fisheye-distorted.
+                                                  this.cameraDistance = density * 1000f
                                               }
                                               .clickable {
                                                   tempWeeks = if (isChecked) tempWeeks - week else tempWeeks + week

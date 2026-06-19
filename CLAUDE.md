@@ -48,7 +48,17 @@ app/src/main/java/.../
 ## SDK & Toolchain
 
 - minSdk 24 / targetSdk 36 / compileSdk 36
-- JDK 17 (Temurin)
+- **Build/runtime JDK: JetBrains Runtime (JBR) 21** — the JDK bundled with Android Studio,
+  located at `~/.local/share/android-studio/jbr` (NOT Temurin; no standalone JDK is installed).
+  Verify with `~/.local/share/android-studio/jbr/bin/java -version` → `openjdk version "21..."`
+  with `IMPLEMENTOR="JetBrains s.r.o."` in its `release` file. Gradle, KAPT, and all tooling run on
+  this JBR; there is no other `java` on the system and no `JAVA_HOME` set.
+- **Java/Kotlin bytecode target: 17** — set via `sourceCompatibility/targetCompatibility = VERSION_17`
+  in `app/build.gradle.kts`. This is the *output* level only; the build itself still runs on JBR 21.
+  Do not conflate the two — "17" is not the JDK that runs the build.
+- **CLI Gradle note**: `./gradlew` works from inside Android Studio (which injects its JBR). From a
+  bare terminal it will fail with "no java found" unless you export
+  `JAVA_HOME=~/.local/share/android-studio/jbr` first.
 
 ## Git Branching Strategy
 
@@ -110,6 +120,7 @@ GitFlow with `develop` as the integration branch.
 - Room schema version is 1 — entity changes require a Migration class
 - Room uses KAPT (not KSP) — do not switch (project constraint)
 - ProGuard minification is enabled for release builds — test release builds before shipping
+- Build uses Android Studio's bundled **JBR** (JetBrains Runtime 21 at `~/.local/share/android-studio/jbr`), not a system JDK — see "SDK & Toolchain". A bare-terminal `./gradlew` needs `JAVA_HOME` pointed at the JBR.
 
 ## Key Patterns
 

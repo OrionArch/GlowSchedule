@@ -130,4 +130,31 @@ class ScheduleClashDetectorTest {
         val clashes = ScheduleClashDetector.findClashes(listOf(newSlot), listOf(existingSlot))
         assertTrue(clashes.isEmpty())
     }
+
+    // --- 单双周 (odd/even week) patterns, common in Chinese semester schedules ---
+
+    @Test
+    fun findClashes_oddVsEvenWeeks_noClash() {
+        val newSlot = ScheduleSlot(id = 1, courseId = 1, dayOfWeek = 1, startPeriod = 1, endPeriod = 2, classroom = "A", activeWeeks = "1,3,5,7,9,11,13,15")
+        val existingSlot = ScheduleSlot(id = 2, courseId = 2, dayOfWeek = 1, startPeriod = 1, endPeriod = 2, classroom = "B", activeWeeks = "2,4,6,8,10,12,14,16")
+        val clashes = ScheduleClashDetector.findClashes(listOf(newSlot), listOf(existingSlot))
+        assertTrue(clashes.isEmpty())
+    }
+
+    @Test
+    fun findClashes_oddVsOddWeeks_clash() {
+        val newSlot = ScheduleSlot(id = 1, courseId = 1, dayOfWeek = 1, startPeriod = 1, endPeriod = 2, classroom = "A", activeWeeks = "1,3,5,7")
+        val existingSlot = ScheduleSlot(id = 2, courseId = 2, dayOfWeek = 1, startPeriod = 1, endPeriod = 2, classroom = "B", activeWeeks = "3,5,9")
+        val clashes = ScheduleClashDetector.findClashes(listOf(newSlot), listOf(existingSlot))
+        assertEquals(1, clashes.size)
+    }
+
+    @Test
+    fun findClashes_oneNewClashesWithMultipleExisting() {
+        val newSlot = ScheduleSlot(id = 1, courseId = 1, dayOfWeek = 2, startPeriod = 3, endPeriod = 4, classroom = "A", activeWeeks = "1-10")
+        val existing1 = ScheduleSlot(id = 2, courseId = 2, dayOfWeek = 2, startPeriod = 3, endPeriod = 4, classroom = "B", activeWeeks = "1-5")
+        val existing2 = ScheduleSlot(id = 3, courseId = 3, dayOfWeek = 2, startPeriod = 4, endPeriod = 5, classroom = "C", activeWeeks = "6-10")
+        val clashes = ScheduleClashDetector.findClashes(listOf(newSlot), listOf(existing1, existing2))
+        assertEquals(2, clashes.size)
+    }
 }

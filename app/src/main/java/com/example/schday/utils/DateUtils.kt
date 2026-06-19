@@ -54,6 +54,32 @@ object DateUtils {
         return "$startTime-$endTime"
     }
 
+    /**
+     * Parses a "HH:mm" string into a validated (hour, minute) pair, or null if malformed or
+     * out of range. Pure (no Android deps) so it is unit-testable. Used by alarm scheduling
+     * so a stray period-time value can never crash the whole day's reminders.
+     */
+    fun parseHourMinuteOrNull(timeStr: String): Pair<Int, Int>? {
+        val parts = timeStr.split(":")
+        if (parts.size != 2) return null
+        val hour = parts[0].trim().toIntOrNull() ?: return null
+        val minute = parts[1].trim().toIntOrNull() ?: return null
+        if (hour !in 0..23 || minute !in 0..59) return null
+        return hour to minute
+    }
+
+    /**
+     * Converts a "HH:mm" string into minutes-of-day, or 0 if it cannot be parsed. Pure and
+     * unit-testable; mirrors HomeTab's countdown helper so the two never drift in behavior.
+     */
+    fun timeStringToMinutes(timeStr: String): Int {
+        val parts = timeStr.split(":")
+        if (parts.size != 2) return 0
+        val hour = parts[0].toIntOrNull() ?: 0
+        val minute = parts[1].toIntOrNull() ?: 0
+        return hour * 60 + minute
+    }
+
     fun getDayName(context: Context, dayOfWeek: Int): String {
         val names = context.resources.getStringArray(com.example.schday.R.array.day_of_week_names)
         val index = dayOfWeek - 1

@@ -131,6 +131,7 @@ private val VintageLibraryColorScheme = darkColorScheme(
 )
 
 @Composable
+@Suppress("DEPRECATION") // statusBarColor/navigationBarColor are deprecated but intentionally themed per GlowTheme; edge-to-edge is a separate visual change
 fun GlowScheduleTheme(
     appTheme: GlowTheme = GlowTheme.DEEP_CHARCOAL,
     darkTheme: Boolean = isSystemInDarkTheme(),

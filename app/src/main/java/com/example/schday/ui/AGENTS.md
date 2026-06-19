@@ -9,6 +9,7 @@ Compose UI layer. Contains the main screen shell and all feature screens.
 | Directory | Purpose |
 |-----------|---------|
 | `main/` | `MainScreen` composable (bottom navigation, tab routing, Glow Code clipboard detection) and `MainScreenViewModel` (central state holder). |
+| `components/` | Reusable themed composables shared across screens: `GlowDialog` (dialog wrapper) and `GlowDatePickerDialog` (custom calendar picker). |
 | `screens/` | Feature screen composables organized by domain: edit, home, import, settings, timetable, todo. |
 
 ## Navigation

@@ -3,6 +3,7 @@ package com.example.schday.utils
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class DateUtilsTest {
@@ -159,5 +160,74 @@ class DateUtilsTest {
         val startDate = System.currentTimeMillis() - 19L * 7 * 24 * 60 * 60 * 1000
         val result = DateUtils.getCurrentWeek(startDate, 20)
         assertEquals(20, result)
+    }
+
+    // --- parseHourMinuteOrNull (F4 alarm-parse fix surface) ---
+
+    @Test
+    fun parseHourMinute_validTimes() {
+        assertEquals(8 to 30, DateUtils.parseHourMinuteOrNull("08:30"))
+        assertEquals(0 to 0, DateUtils.parseHourMinuteOrNull("00:00"))
+        assertEquals(23 to 59, DateUtils.parseHourMinuteOrNull("23:59"))
+    }
+
+    @Test
+    fun parseHourMinute_trimsWhitespace() {
+        assertEquals(8 to 30, DateUtils.parseHourMinuteOrNull(" 08 : 30 "))
+    }
+
+    @Test
+    fun parseHourMinute_missingColon_returnsNull() {
+        assertNull(DateUtils.parseHourMinuteOrNull("0830"))
+        assertNull(DateUtils.parseHourMinuteOrNull(""))
+        assertNull(DateUtils.parseHourMinuteOrNull("08"))
+    }
+
+    @Test
+    fun parseHourMinute_nonNumeric_returnsNull() {
+        assertNull(DateUtils.parseHourMinuteOrNull("ab:cd"))
+        assertNull(DateUtils.parseHourMinuteOrNull("08:cd"))
+    }
+
+    @Test
+    fun parseHourMinute_outOfBounds_returnsNull() {
+        assertNull(DateUtils.parseHourMinuteOrNull("24:00"))
+        assertNull(DateUtils.parseHourMinuteOrNull("12:60"))
+        assertNull(DateUtils.parseHourMinuteOrNull("-1:30"))
+        assertNull(DateUtils.parseHourMinuteOrNull("08:-5"))
+    }
+
+    // --- timeStringToMinutes (countdown helper, shared with HomeTab) ---
+
+    @Test
+    fun timeStringToMinutes_valid() {
+        assertEquals(510, DateUtils.timeStringToMinutes("08:30"))
+        assertEquals(0, DateUtils.timeStringToMinutes("00:00"))
+        assertEquals(1439, DateUtils.timeStringToMinutes("23:59"))
+    }
+
+    @Test
+    fun timeStringToMinutes_invalid_returnsZero() {
+        assertEquals(0, DateUtils.timeStringToMinutes(""))
+        assertEquals(0, DateUtils.timeStringToMinutes("abc"))
+        assertEquals(0, DateUtils.timeStringToMinutes("08"))
+    }
+
+    // --- parseActiveWeeks extra edge cases ---
+
+    @Test
+    fun parseActiveWeeks_trailingComma_ignored() {
+        assertEquals(listOf(1, 2, 3), DateUtils.parseActiveWeeks("1,2,3,"))
+    }
+
+    @Test
+    fun parseActiveWeeks_extraWhitespace_parsed() {
+        assertEquals(listOf(1, 2, 3), DateUtils.parseActiveWeeks("  1 , 2 , 3  "))
+    }
+
+    @Test
+    fun parseHourMinute_boundaryValues() {
+        assertEquals(0 to 0, DateUtils.parseHourMinuteOrNull("0:0"))
+        assertEquals(23 to 59, DateUtils.parseHourMinuteOrNull("23:59"))
     }
 }

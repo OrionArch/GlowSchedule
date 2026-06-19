@@ -28,6 +28,7 @@ Android class schedule app built with Kotlin, Jetpack Compose, Material 3, Room,
 | Directory | Description |
 |-----------|-------------|
 | `app/` | Main application module (see [app/AGENTS.md](app/AGENTS.md)) |
+| `docs/` | Project documentation (`architecture.md`, `developer-guide.md`) |
 | `gradle/` | Gradle wrapper and version catalog |
 | `mockups/` | Design mockups and icon generation utilities (see [mockups/AGENTS.md](mockups/AGENTS.md)) |
 

@@ -1,13 +1,16 @@
 <resources>
     <string name="app_name">GlowSchedule</string>
 
+    <!-- Home greeting -->
+    <string name="home_greeting_morning">Good morning</string>
+    <string name="home_greeting_afternoon">Good afternoon</string>
+    <string name="home_greeting_evening">Good evening</string>
+
     <!-- Shared/common strings -->
     <string name="confirm">OK</string>
     <string name="cancel">Cancel</string>
     <string name="add">Add</string>
-    <string name="save">Save</string>
     <string name="back">Back</string>
-    <string name="delete">Delete</string>
     <string name="no_semester_hint">Please create a semester in Settings first!</string>
     <string name="create_semester_settings_hint">Please create an active semester in Settings first</string>
     <string name="import_success">Successfully imported %1$d courses!</string>
@@ -69,7 +72,7 @@
     <string name="home_quote_5">Troubled? Pet the cat\'s head! 🐾</string>
     <string name="home_quote_6">Wow, %1$d classes today, hang in there meow! 🎒</string>
     <string name="home_quote_7">Don\'t slack off and you won\'t fail finals meow 😜</string>
-    <string name="home_quote_8">Long cat life ahead, keep studying! Go go go! 🚀</string>
+    <string name="home_quote_8">Long cat life ahead, keep studying! Go for it! 🚀</string>
     <string name="home_add_course">Add course</string>
     <string name="home_today_schedule">Today\'s Schedule</string>
     <string name="home_no_class_today">No classes today! Enjoy your free time~</string>
@@ -126,7 +129,7 @@
     <string name="todo_title">Homework &amp; Exam Tasks</string>
     <string name="todo_quick_add">Quick Add Task</string>
     <string name="todo_link_course">Link course</string>
-    <string name="todo_input_placeholder">Enter task...</string>
+    <string name="todo_input_placeholder">Enter task…</string>
     <string name="todo_add">Add</string>
     <string name="todo_in_progress">In Progress</string>
     <string name="todo_unknown_course">Unknown course</string>
@@ -154,7 +157,7 @@
     <string name="edit_period_hint">Period range (slide to select start and end)</string>
     <string name="edit_period_unit">Pd</string>
     <string name="edit_classroom_field">Classroom</string>
-    <string name="edit_weeks_all_selected">Weeks: All selected (1-20)</string>
+    <string name="edit_weeks_all_selected">Weeks: All selected</string>
     <string name="edit_weeks_partial">Weeks: %1$d selected (tap to edit)</string>
     <string name="edit_add_time_slot">Add time slot</string>
     <string name="edit_delete_course">Delete this course</string>
@@ -184,7 +187,7 @@
     <string name="import_tab_csv">CSV Table</string>
     <string name="import_ai_parse_fail">Failed to parse AI data: %1$s</string>
     <string name="import_csv_title">📊 CSV Schedule Import</string>
-    <string name="import_csv_instructions">You can create a schedule in Excel, save it as CSV, and import it. The template format requires:\nOne row per time slot, comma-separated, column order:\nCourse Name, Teacher, Classroom, Day of Week (1-7), Start Period (1-12), End Period (1-12), comma-separated weeks...\nExample: Calculus, Prof. Li, Room 302, 1, 1, 2, 1,2,3,4,5,6,7,8</string>
+    <string name="import_csv_instructions">You can create a schedule in Excel, save it as CSV, and import it. The template format requires:\nOne row per time slot, comma-separated, column order:\nCourse Name, Teacher, Classroom, Day of Week (1–7), Start Period (1–12), End Period (1–12), comma-separated weeks…\nExample: Calculus, Prof. Li, Room 302, 1, 1, 2, 1,2,3,4,5,6,7,8</string>
     <string name="import_csv_pick">Select CSV file to import</string>
     <string name="import_ai_title">📷 AI Screenshot Smart Extract</string>
     <string name="import_ai_description">Take a screenshot of any schedule from other apps or websites. Copy the AI prompt below, send it along with the screenshot to a multimodal AI (like ChatGPT, Claude, Gemini), and the AI will convert the schedule to JSON format. Paste it below to import!</string>
@@ -192,8 +195,8 @@
     <string name="import_ai_copied">Prompt copied to clipboard, send it to a multimodal AI!</string>
     <string name="import_copy_prompt">Copy AI Prompt</string>
     <string name="import_json_label">Paste the AI-generated JSON block</string>
-    <string name="import_json_placeholder">[\n  {\n    \"name\": \"Calculus\",\n    ...\n  }\n]</string>
-    <string name="import_ai_prompt_text">You are a professional schedule data extraction AI. Please carefully analyze the schedule screenshot I uploaded, extract the course names, teachers, classrooms, day of the week (1-7, 1=Monday, 7=Sunday), start/end periods (1-12), and active weeks into a standard JSON array format and output it directly (no extra explanations, just JSON). Format example:\n[\n  {\n    \"name\": \"Calculus\",\n    \"teacher\": \"Prof. Li\",\n    \"classroom\": \"Room 302\",\n    \"day\": 1,\n    \"start\": 3,\n    \"end\": 4,\n    \"weeks\": \"1,2,3,4,5,6,7,8\"\n  }\n]</string>
+    <string name="import_json_placeholder">[\n  {\n    \"name\": \"Calculus\",\n    …\n  }\n]</string>
+    <string name="import_ai_prompt_text">You are a professional schedule data extraction AI. Please carefully analyze the schedule screenshot I uploaded, extract the course names, teachers, classrooms, day of the week (1–7, 1=Monday, 7=Sunday), start/end periods (1–12), and active weeks into a standard JSON array format and output it directly (no extra explanations, just JSON). Format example:\n[\n  {\n    \"name\": \"Calculus\",\n    \"teacher\": \"Prof. Li\",\n    \"classroom\": \"Room 302\",\n    \"day\": 1,\n    \"start\": 3,\n    \"end\": 4,\n    \"weeks\": \"1,2,3,4,5,6,7,8\"\n  }\n]</string>
     <string name="import_start_parse">Parse &amp; Import</string>
 
     <!-- SettingsTab -->
@@ -270,9 +273,6 @@
     <string name="alarm_multi_homework">You have %1$d assignments due within 48 hours, please complete them!</string>
     <string name="alarm_homework_detail_prefix">The following assignments are due within 48 hours:\n</string>
     <string name="alarm_homework_deadline_title">Homework Deadline Reminder</string>
-
-    <!-- GlowCodeManager -->
-    <string name="glow_code_default_title">Shared Schedule</string>
 
     <!-- GlowDatePicker -->
     <string name="datepicker_prev_month">Previous month</string>

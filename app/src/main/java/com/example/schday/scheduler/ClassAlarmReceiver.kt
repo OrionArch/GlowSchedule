@@ -64,49 +64,66 @@ class ClassAlarmReceiver : BroadcastReceiver() {
                 notificationManager.notify(1001, notification)
             }
             ACTION_CLASS_START -> {
-                // 2. Automate Silent Profile at exact start time
+                // 2. Automate Silent Profile at exact start time.
+                // The original ringer is captured ONCE per mute session (auto_mute_active): a
+                // back-to-back/overlapping class start that sees an already-muted phone must NOT
+                // overwrite the saved restore target. See AutoMutePolicy.
                 val autoMute = sharedPrefs.getBoolean("auto_mute_enabled", false)
-                if (autoMute) {
-                    try {
-                        // Save previous ringer mode state
-                        val prevRinger = audioManager.ringerMode
-                        sharedPrefs.edit().putInt("previous_ringer_mode", prevRinger).apply()
-
-                        val muteType = sharedPrefs.getInt("auto_mute_type", 0) // 0 = DND, 1 = Vibrate, 2 = Silent
-                        when (muteType) {
-                            0 -> {
-                                // Do Not Disturb (DND)
-                                if (notificationManager.isNotificationPolicyAccessGranted) {
-                                    notificationManager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_NONE)
-                                } else {
-                                    // Fallback to silent if DND not allowed
-                                    audioManager.ringerMode = AudioManager.RINGER_MODE_SILENT
-                                }
-                            }
-                            1 -> audioManager.ringerMode = AudioManager.RINGER_MODE_VIBRATE
-                            2 -> audioManager.ringerMode = AudioManager.RINGER_MODE_SILENT
+                val muteSessionActive = sharedPrefs.getBoolean("auto_mute_active", false)
+                when (AutoMutePolicy.decideClassStartAction(autoMute, muteSessionActive)) {
+                    ClassStartAction.Skip -> Unit
+                    ClassStartAction.CaptureAndMute -> {
+                        try {
+                            val realRinger = audioManager.ringerMode
+                            sharedPrefs.edit()
+                                .putInt("previous_ringer_mode", realRinger)
+                                .putBoolean("auto_mute_active", true)
+                                .apply()
+                            applyMute(sharedPrefs, audioManager, notificationManager)
+                        } catch (e: Exception) {
+                            android.util.Log.e("ClassAlarmReceiver", "Failed to set audio/DND profile (e.g. missing permission)", e)
                         }
-                    } catch (e: Exception) {
-                        android.util.Log.e("ClassAlarmReceiver", "Failed to set audio/DND profile (e.g. missing permission)", e)
+                    }
+                    ClassStartAction.MuteOnly -> {
+                        try {
+                            applyMute(sharedPrefs, audioManager, notificationManager)
+                        } catch (e: Exception) {
+                            android.util.Log.e("ClassAlarmReceiver", "Failed to set audio/DND profile (e.g. missing permission)", e)
+                        }
                     }
                 }
                 // Trigger widget update on class start
                 com.example.schday.widget.ScheduleWidgetReceiver.updateWidget(context)
             }
             ACTION_CLASS_END -> {
-                // Restore previous audio profile
+                // Restore the previous audio profile — unless a manual DND override is still in
+                // force (see DndWidget "延长1小时"), in which case reschedule the restore for the
+                // override expiry and keep the phone muted. See AutoMutePolicy.
                 val autoMute = sharedPrefs.getBoolean("auto_mute_enabled", false)
-                if (autoMute) {
-                    try {
-                        val prevRinger = sharedPrefs.getInt("previous_ringer_mode", AudioManager.RINGER_MODE_NORMAL)
-                        audioManager.ringerMode = prevRinger
+                val overrideEnd = sharedPrefs.getLong("dnd_override_end_time", 0)
+                when (AutoMutePolicy.decideClassEndAction(autoMute, overrideEnd, System.currentTimeMillis())) {
+                    ClassEndAction.Skip -> Unit
+                    ClassEndAction.RescheduleOverride -> {
+                        AlarmScheduler.scheduleDndOverrideRestoreAlarm(context, overrideEnd)
+                    }
+                    ClassEndAction.Restore -> {
+                        try {
+                            val prevRinger = sharedPrefs.getInt("previous_ringer_mode", AudioManager.RINGER_MODE_NORMAL)
+                            audioManager.ringerMode = prevRinger
 
-                        // Restore DND interruption filter
-                        if (notificationManager.isNotificationPolicyAccessGranted) {
-                            notificationManager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
+                            // Restore DND interruption filter
+                            if (notificationManager.isNotificationPolicyAccessGranted) {
+                                notificationManager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
+                            }
+                        } catch (e: Exception) {
+                            android.util.Log.e("ClassAlarmReceiver", "Failed to restore audio/DND profile (e.g. missing permission)", e)
                         }
-                    } catch (e: Exception) {
-                        android.util.Log.e("ClassAlarmReceiver", "Failed to restore audio/DND profile (e.g. missing permission)", e)
+                        // End the mute session and clear the spent override so a stale end-time
+                        // doesn't linger and the next class start captures a fresh, real ringer.
+                        sharedPrefs.edit()
+                            .putBoolean("auto_mute_active", false)
+                            .remove("dnd_override_end_time")
+                            .apply()
                     }
                 }
                 // Trigger widget update on class end
@@ -170,6 +187,26 @@ class ClassAlarmReceiver : BroadcastReceiver() {
         }
     }
 
+    private fun applyMute(
+        sharedPrefs: android.content.SharedPreferences,
+        audioManager: AudioManager,
+        notificationManager: NotificationManager
+    ) {
+        val muteType = sharedPrefs.getInt("auto_mute_type", 0) // 0 = DND, 1 = Vibrate, 2 = Silent
+        when (muteType) {
+            0 -> {
+                // Do Not Disturb (DND); fall back to silent if policy access isn't granted
+                if (notificationManager.isNotificationPolicyAccessGranted) {
+                    notificationManager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_NONE)
+                } else {
+                    audioManager.ringerMode = AudioManager.RINGER_MODE_SILENT
+                }
+            }
+            1 -> audioManager.ringerMode = AudioManager.RINGER_MODE_VIBRATE
+            2 -> audioManager.ringerMode = AudioManager.RINGER_MODE_SILENT
+        }
+    }
+
     companion object {
         const val ACTION_CLASS_REMINDER = "com.example.schday.ACTION_CLASS_REMINDER"
         const val ACTION_CLASS_START = "com.example.schday.ACTION_CLASS_START"
@@ -225,6 +262,27 @@ object AlarmScheduler {
             alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent)
         } else {
             alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent)
+        }
+    }
+
+    /**
+     * Schedules a one-shot [ACTION_CLASS_END] restore at [triggerAtMillis] so a manually
+     * extended mute (see HomeTab DndWidget "延长1小时") actually expires and the ringer is
+     * restored — instead of being clobbered the moment the current class ends.
+     */
+    fun scheduleDndOverrideRestoreAlarm(context: Context, triggerAtMillis: Long) {
+        if (triggerAtMillis <= System.currentTimeMillis()) return
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(context, ClassAlarmReceiver::class.java).apply {
+            action = ClassAlarmReceiver.ACTION_CLASS_END
+        }
+        val pendingIntent = PendingIntent.getBroadcast(
+            context, 7777, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && alarmManager.canScheduleExactAlarms()) {
+            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent)
+        } else {
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent)
         }
     }
 
@@ -358,11 +416,11 @@ object AlarmScheduler {
         }
     }
 
-    private fun getTriggerTime(timeStr: String): Long {
-        val parts = timeStr.split(":")
-        val hour = parts[0].toInt()
-        val minute = parts[1].toInt()
-
+    internal fun getTriggerTime(timeStr: String): Long {
+        // Defensive parse via DateUtils: malformed period time strings (from import/backup)
+        // must NOT throw and abort the whole day's alarm scheduling. Return 0L (in the past)
+        // so scheduleAlarm() silently skips the slot — matches parseTimeStringToday's sentinel.
+        val (hour, minute) = DateUtils.parseHourMinuteOrNull(timeStr) ?: return 0L
         return Calendar.getInstance().apply {
             set(Calendar.HOUR_OF_DAY, hour)
             set(Calendar.MINUTE, minute)

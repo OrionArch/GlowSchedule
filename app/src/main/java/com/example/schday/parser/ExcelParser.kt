@@ -27,9 +27,9 @@ object ExcelParser {
             val name = parts[0]
             val teacher = parts[1]
             val classroom = parts[2]
-            val dayOfWeek = parts[3].toIntOrNull() ?: 1
-            val startPeriod = parts[4].toIntOrNull() ?: 1
-            val endPeriod = parts[5].toIntOrNull() ?: 2
+            val dayOfWeek = (parts[3].toIntOrNull() ?: 1).coerceIn(1, 7)
+            val startPeriod = (parts[4].toIntOrNull() ?: 1).coerceIn(1, 12)
+            val endPeriod = (parts[5].toIntOrNull() ?: 2).coerceIn(startPeriod, 12)
             
             // Join remaining fields to rebuild week numbers list if split on commas
             val activeWeeks = parts.subList(6, parts.size).joinToString(",").replace("\"", "")

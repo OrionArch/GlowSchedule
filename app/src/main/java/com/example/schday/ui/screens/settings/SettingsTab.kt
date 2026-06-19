@@ -22,6 +22,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
+import kotlin.math.abs
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -888,9 +890,11 @@ fun TimeTumblerDialog(
         confirmButton = {
             TextButton(
                 onClick = {
-                    // Extract values from center index
-                    val hIdx = hourScrollState.firstVisibleItemIndex + 2
-                    val mIdx = minuteScrollState.firstVisibleItemIndex + 2
+                    // Commit the item actually centered in each wheel (the highlighted value),
+                    // not an offset from the first-visible item. This guarantees what the user
+                    // sees is what gets saved.
+                    val hIdx = hourScrollState.centerItemIndex()
+                    val mIdx = minuteScrollState.centerItemIndex()
                     val finalHour = hours[hIdx % hours.size]
                     val finalMinute = minutes[mIdx % minutes.size]
                     onConfirm(String.format(Locale.getDefault(), "%02d:%02d", finalHour, finalMinute))
@@ -919,15 +923,7 @@ fun TumblerWheel(
 
     // Derive selection index from center item
     val selectedIndex = remember {
-        derivedStateOf {
-            val visibleInfo = listState.layoutInfo.visibleItemsInfo
-            if (visibleInfo.isEmpty()) 0
-            else {
-                val viewportCenter = (listState.layoutInfo.viewportStartOffset + listState.layoutInfo.viewportEndOffset) / 2
-                val closest = visibleInfo.minByOrNull { Math.abs((it.offset + it.size / 2) - viewportCenter) }
-                closest?.index ?: 0
-            }
-        }
+        derivedStateOf { listState.centerItemIndex() }
     }
 
     LaunchedEffect(selectedIndex.value) {
@@ -956,6 +952,7 @@ fun TumblerWheel(
             state = listState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(vertical = 70.dp),
+            flingBehavior = rememberSnapFlingBehavior(listState),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             items(1000000) { index ->
@@ -988,4 +985,18 @@ fun TumblerWheel(
             }
         }
     }
+}
+
+/**
+ * Returns the absolute list index of the item currently closest to the viewport's vertical
+ * center. Used by the time tumbler so the highlighted value and the committed value always
+ * agree, no matter how the wheel is scrolled.
+ */
+private fun LazyListState.centerItemIndex(): Int {
+    val info = layoutInfo
+    val visible = info.visibleItemsInfo
+    if (visible.isEmpty()) return firstVisibleItemIndex
+    val viewportCenter = (info.viewportStartOffset + info.viewportEndOffset) / 2
+    val closest = visible.minByOrNull { abs((it.offset + it.size / 2) - viewportCenter) }
+    return closest?.index ?: firstVisibleItemIndex
 }
